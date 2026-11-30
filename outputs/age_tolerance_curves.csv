@@ -1,0 +1,10 @@
+Run,Exact (±0) (%),±1 Bracket (≤2 yr) (%),±2 Brackets (≤4 yr) (%),±3 Brackets (≤6 yr) (%)
+gemma-2-lora,14.54,26.64,37.48,46.35
+gemma-2-qlora,14.24,26.4,37.39,46.13
+gemma-2-9b-full,13.7,25.83,36.44,44.71
+gemma-3-4b-full,13.64,25.42,36.13,44.6
+gemma-4-E4B-lora-full,12.4,24.58,35.53,44.12
+gemma-4-e4b-full,12.0,23.6,34.16,43.29
+gemma-3-4b-pt-lora,11.95,23.95,35.18,44.0
+gemma-3-4b-pt-qlora,11.74,24.01,34.76,43.62
+gemma-4-E4B-qlora-full,11.66,23.58,34.37,42.74

@@ -1,0 +1,7 @@
+run_name,model_id,json_valid_pct,joint_em_pct,age_acc_pct,age_macro_f1,gender_acc_pct,gender_macro_f1,eval_seconds
+gemma-2-lora,google/gemma-2-9b,99.98,12.06,14.54,0.1327,65.95,0.4043,1051.71
+gemma-2-qlora,google/gemma-2-9b,99.99,11.62,14.24,0.1298,66.15,0.4061,1414.95
+gemma-3-4b-pt-lora,google/gemma-3-4b-pt,99.98,9.75,11.95,0.1033,65.29,0.3956,811.08
+gemma-3-4b-pt-qlora,google/gemma-3-4b-pt,99.98,9.51,11.74,0.1032,65.24,0.394,1063.99
+gemma-4-E4B-lora-full,google/gemma-4-E4B,99.99,10.07,12.4,0.1095,65.72,0.4017,1028.81
+gemma-4-E4B-qlora-full,google/gemma-4-E4B,99.99,9.17,11.66,0.1018,64.62,0.3977,797.97
