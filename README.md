@@ -18,36 +18,37 @@ Utilities
 ----------------------
 1. Vertex AI Workbench
 ----------------------
-- Create a virtual environment for your project and activate
-    python -m venv .venv
-    .\.venv\Scripts\Activate
+- Create a virtual environment for your project and activate:
+    -   python -m venv .venv
 
-- Go to the working directory of the project and log in to your google cloud environment
-    gcloud auth application-default login
+    -   .\.venv\Scripts\Activate
 
-- Install the library for the project (pandas- for data analysis and tweaking of data)
-    pip install pandas
+- Go to the working directory of the project and log in to your google cloud environment:
+    -   gcloud auth application-default login
 
-- Run the script to parse (transform) the dataset
-    python preprocessing.py
-    Note: It should output a file called "train_data.jsonl" to be uploaded to a cloud storage bucket
+- Install the library for the project (pandas- for data analysis and tweaking of data):
+    -   pip install pandas
 
-- Create a bucket in your google cloud account to upload the processed dataset to.
-    gcloud storage buckets create gs://$bucket_name --project=$project_id --location=$region --uniform-bucket-level-access
+- Run the script to parse (transform) the dataset:
+    -   python preprocessing.py
+    -   Note: It should output a file called "train_data.jsonl" to be uploaded to a cloud storage bucket
+
+- Create a bucket in your google cloud account to upload the processed dataset to:
+    -   gcloud storage buckets create gs://$bucket_name --project=$project_id --location=$region --uniform-bucket-level-access
 
 - Upload the file to the bucket created: 
-    gcloud storage cp .\$file_name gs://$bucket_name/
+    -   gcloud storage cp .\$file_name gs://$bucket_name/
                                                                                         
-- Validate for the file upload to the bucket                                                                            
-    gcloud storage ls -l gs://$bucket_name/$file_name
+- Validate for the file upload to the bucket:                                                                            
+    -   gcloud storage ls -l gs://$bucket_name/$file_name
 
-- Verify you can List and Copy files from the bucket
-    gcloud storage ls gs://$bucket_name
+- Verify you can List and Copy files from the bucket:
+    -   gcloud storage ls gs://$bucket_name
 
-- Check the service account on the workbench to validte whether to create a new one or not
-gcloud workbench instances describe YOUR_INSTANCE_NAME \
-  --location=YOUR_REGION \
-  --format="value(gceSetup.serviceAccounts[0].email)"
+- Check the service account on the workbench to validate whether to create a new one or not:
+    -   gcloud workbench instances describe YOUR_INSTANCE_NAME \
+    --location=YOUR_REGION \
+    --format="value(gceSetup.serviceAccounts[0].email)"
 
 - Spin up the workbench instance for the implementation ( 3 ways to deploy it- Manually or bash script or powershell script)
     # Manually
@@ -56,23 +57,29 @@ gcloud workbench instances describe YOUR_INSTANCE_NAME \
 3.	Select “Instances”
 4.	Select “Create New” at the top.
 5.	Select “Advanced Option” at the bottom and go to “Details”
-i.	Enter the name for your instance for “Name”
-a)	Select preferred “Region” and “Zone”
-b)	Disable the “Apache Spark Kernel”- (not needed for this implementation)
-ii.	Select “Continue” button to go to “Environment”
-a)	Use the Latest Version and leave remaining section as is.
-iii.	Select “Continue” button to go to Machine Type
-a)	Toggle the “Machine Type” to “GPUs”
-b)	Select “NVIDIA A100 80GB” for FFT on 9B model
-c)	Leave other section as is.
-iv.	Select “Continue: button to go to “Disks”
-a)	Increase the Disk size from 100 to 200
-b)	Leave other section as is
-v.	Select “Continue” to Network
-a)	Use “Network in this project” and select your VPC and Subnet
-b)	Leave other section as is
-vi.	Select “IAM and Security” and leave as is
-vii.	Select “System health”
+
+    i.	Enter the name for your instance for “Name”
+    a)	Select preferred “Region” and “Zone”
+    b)	Disable the “Apache Spark Kernel”- (not needed for this implementation)
+    ii.	Select “Continue” button to go to “Environment”
+
+    a)	Use the Latest Version and leave remaining section as is.
+    iii.	Select “Continue” button to go to Machine Type
+
+    a)	Toggle the “Machine Type” to “GPUs”
+    b)	Select “NVIDIA A100 80GB” for FFT on 9B model
+    c)	Leave other section as is.
+    iv.	Select “Continue: button to go to “Disks”
+
+    a)	Increase the Disk size from 100 to 200
+    b)	Leave other section as is
+    v.	Select “Continue” to Network
+
+    a)	Use “Network in this project” and select your VPC and Subnet
+    b)	Leave other section as is
+    vi.	Select “IAM and Security” and leave as is
+    vii.	Select “System health”
+
 6.	Select “Create” button at the bottom
 7.	Once the Instance is provisioned, select “Open JupyterLab”
 8.	Launch a terminal session inside the instance environment.
