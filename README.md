@@ -362,3 +362,22 @@ Out of Memory Bottleneck (OOM)
 - Had an OOM on full finetuning training- it is expected
 - Resolution: Use a larger disk size e.g 200GB or clean up some redundant files
 
+----------------------------
+QLoRA with Gemini
+---------------------------
+- Originally, I planned to use Gemini, because of its larger context window and superior power. However, Gemini is a closed model and
+anybody not Google cannot tweak the underlying infrastructure to suit QLoRA configurations (quantization and dequantization)
+- Resolution: Use Google open weight, even though it is limited and not as powerful as Gemini
+
+-----------------------------
+Model Use
+-----------------------------
+- Unable to seamlessly pull gemma model natively for use on workbench since Model Garden is not being utilized
+- Resolution: Pull from hugging face
+
+----------------------------------
+Dataset Use
+------------
+- Unable to get a ready made dataset to use- not realtime dataset from DPD. Meta and Adobe's dataset are considered but require conversion from audio to text
+- Resolution: Get BNC dataset from Lancaster University
+
