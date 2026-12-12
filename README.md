@@ -1,9 +1,9 @@
 ####
 Exploring Author Profiling Leveraging Gemma Finetuned with BNC Dataset
 ####
-==========
+---------
 Overview:
-========== 
+--------- 
 This project is implemented to predict age and gender of some speakers having dialogues and conversations over a period,
 with millions of spoken words, several thousands of conversations, under the domains of conversation, gender, age, geographical area,
 and social class. All the data reside in the untagged directory. This dataset used is British National Corpus from Lancaster University, UK. 
