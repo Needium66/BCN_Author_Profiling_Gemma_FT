@@ -2,26 +2,30 @@
 Exploring Author Profiling Leveraging Gemma Finetuned with BNC Dataset
 ####
 ====================================================================================================================================
-Overview: This project is implemented to predict age and gender of some speakers having dialogues and conversations over a period,
+Overview:
+==================================================================================================================================== 
+This project is implemented to predict age and gender of some speakers having dialogues and conversations over a period,
 with millions of spoken words, several thousands of conversations, under the domains of conversation, gender, age, geographical area,
 and social class. All the data reside in the untagged directory. This dataset used is British National Corpus from Lancaster University, UK. 
 
 The premise of this project is to investigate whether the usage of fine grained age group ( 2 year-gap), with Gemma Model families
 (Gemma 2, Gemma 3, Gemma 4), with different fine tuning strageties (Full finetuning, LoRA and QLoRA) all deployed on Vertex AI workbench or colab on NVIDIA A100 80GB will be able to predict more accurate age and gender than any result ever produced by other studies or investigations.
 
-The whole thousands of data set are split into 90% for training and 10% for evaluation
+The whole multiple thousands of dataset are split into 90% for training and 10% for evaluation
 
 Evaluation is done on accuracy, Macro F1 and confusion matrix
 
 Results: The results produced show that age prediction is woefully low as compared with other studies that have been done. Same goes for gender prediction, but not really bad as age prediction.
+
 The woefull performance in age prediction can be attributed to lopsidedness of the age groups, overlapping age categories and others.
 Same goes for gender prediction as well.
+
 However, it cemented the fact that all the utilized components can be used to carry out this kind of experimental research, potentially, a fully automated pipeline can be built to implement this. It also shows that the best combinations of components to consider with a QLoRA or LoRA, with Gemma 2 9B model on a Vertex AI workbench, with batch size at 4, grad_accum at 8 and epoch at 1 will be the best configurations and at least a compute of NVIDIA A100 80GB with 200 disk size or higher compute-blackwell.
 
 Business Value for this implementation includes use in law enforcement and health sector, others will be financial institution
 
 P.S: You can either use Vertex AI Workbench or Colab. The trade off is Vertex AI Workbench ensures you are using dedicated compute and
-not sharing with anybody. Colab is cheaper and perhaps a backup, but you are assigned compute only when available from a pool
+not sharing with it anybody. Colab is cheaper and perhaps could be backup, but you are assigned compute only when available from a pool.
 ==================================================================================================================================
 Important Files for the implementation
 ---------------------------------------
