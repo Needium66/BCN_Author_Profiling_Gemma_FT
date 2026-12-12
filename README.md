@@ -289,6 +289,7 @@ Colab Implementation
 -------------------------------------------------------------------------------
 Install Required Packages
 ####
+
 %%bash
 pip install -q -U trl peft bitsandbytes accelerate datasets
 python -c "import trl, peft, bitsandbytes, accelerate; print('Imports OK:', trl.__version__, peft.__version__)"
@@ -303,7 +304,8 @@ os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
 print("Drive mounted and HF_TOKEN loaded.")
 
 Result for qlora Gemma 4”
---------------------------------------------------
+####
+------------------------------------------------------------------------------
 Training Script for QloRA (Map the parameters to your working directory setup)
 ####
 !mkdir -p /content/$root_working_directory/outputs/gemma-3-4b-pt-lora
