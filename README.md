@@ -61,24 +61,35 @@ Utilities
     i.	Enter the name for your instance for “Name”
     a)	Select preferred “Region” and “Zone”
     b)	Disable the “Apache Spark Kernel”- (not needed for this implementation)
+-------------------------------------------------------------------------------
     ii.	Select “Continue” button to go to “Environment”
+-------------------------------------------------------------------------------
 
     a)	Use the Latest Version and leave remaining section as is.
+-----------------------------------------------------------------
     iii.	Select “Continue” button to go to Machine Type
+-----------------------------------------------------------------
 
     a)	Toggle the “Machine Type” to “GPUs”
     b)	Select “NVIDIA A100 80GB” for FFT on 9B model
     c)	Leave other section as is.
+---------------------------------------------------
     iv.	Select “Continue: button to go to “Disks”
+--------------------------------------------------
 
     a)	Increase the Disk size from 100 to 200
     b)	Leave other section as is
+-----------------------------------------------
     v.	Select “Continue” to Network
+-----------------------------------------------
 
     a)	Use “Network in this project” and select your VPC and Subnet
     b)	Leave other section as is
+-------------------------------------------------
     vi.	Select “IAM and Security” and leave as is
+-------------------------------------------------
     vii.	Select “System health”
+-------------------------------------------------
 
 6.	Select “Create” button at the bottom
 7.	Once the Instance is provisioned, select “Open JupyterLab”
