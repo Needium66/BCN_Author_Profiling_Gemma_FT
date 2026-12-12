@@ -288,13 +288,13 @@ free -h”
 Colab Implementation
 -------------------------------------------------------------------------------
 Install Required Packages
-------------------------------------------------------------------------------
+####
 %%bash
 pip install -q -U trl peft bitsandbytes accelerate datasets
 python -c "import trl, peft, bitsandbytes, accelerate; print('Imports OK:', trl.__version__, peft.__version__)"
 ---------------------------------------------------------------------------------------------------------------
 Mount the drive and Pass the Token in Colab
---------------------------------------------
+####
 import os
 from google.colab import drive, userdata
 
@@ -305,7 +305,7 @@ print("Drive mounted and HF_TOKEN loaded.")
 Result for qlora Gemma 4”
 --------------------------------------------------
 Training Script for QloRA (Map the parameters to your working directory setup)
--------------------------------------------------
+####
 !mkdir -p /content/$root_working_directory/outputs/gemma-3-4b-pt-lora
 !python3 -u /content/root_working_directory/scripts/train_peft_profiling.py \
   --mode lora \
@@ -322,4 +322,4 @@ Training Script for QloRA (Map the parameters to your working directory setup)
   --lora-alpha 32 \
   --resume-from-checkpoint auto \
   2>&1 | tee -a /content/bnc_profiling/outputs/gemma-3-4b-pt-lora/train.log
-------------------------------------------------------------------------------------
+
