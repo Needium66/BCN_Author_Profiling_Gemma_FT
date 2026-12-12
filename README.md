@@ -1,5 +1,15 @@
 ####
 Exploring Author Profiling Leveraging Gemma Finetuned with BCN Dataset
+####
+---------------------
+Prerequisite
+-------------------------------------------
+- A billed Google Cloud account
+- A Hugging Face Account
+- Dataset
+- Required packages
+- A colab consumer account for contingencies
+---------------------------------------------
 
 
 ####
@@ -8,48 +18,6 @@ Utilities
 ----------------------
 1. Vertex AI Workbench
 ----------------------
-python preprocess.py
-gcloud storage buckets create gs://bnc2014-forensic-data-storage --location=us-central1
-gcloud storage buckets create gs:// bnc2014-forensic-data-storage --project= corded-fact-466806-e0 --location=us-central1 --uniform-bucket-level-access
-Upload- train data- give read and write access to workloads on vertex ai workbench
-•  Navigate to the GCP Console and locate Vertex AI (or Agent Platform) in the navigation menu.
-•  Select Workbench under the Notebooks sub-section in the left navigation pane.
-•  Select the Instances tab.
-•  Click Create New at the top of the page.
-Select “Advanced Option” at the bottom and go to “Details”
-	Enter the name for your instance in “Name”
-	Select preferred “Region” and “Zone”
-	Disable the “Apache Spark Kernel”- we are not using Apache
-Select “Continue” button to go to “Environment”
-	Use the Latest Version and leave remaining sections as is.
-Select “Continue” button to go to Machine Type
-	Toggle the “Machine Type” to “GPUs”
-	Select “NVIDIA A100 80GB” for FFT on 9B model -  $4.449 per hour/ $3,247,89 per month
-	Leave other sections as is.
-Select “Continue: button to go to “Disks”
-	Bump the Disk size from 100 to 200
-	Leave other sections as is
-Select “Continue” to Network
-	Use “Network in this project” and select your VPC and Subnet
-	Leave other sections as is
-Select “IAM and Security” and leave as is
-Select “Syste health”
-
-•  Select an Ubuntu environment configured with 1× NVIDIA A100 (80GB VRAM) under Machine Configurations.
-•  Once instance provisioning completes, click Open JupyterLab.
-•  Launch a terminal session inside the instance environment.
-•  Execute the following command to install required Hugging Face ecosystem libraries:
-
-
-pip install transformers trl accelerate peft bitsandbytes datasets
-
-
-•  Section 1 (Overview & Strategy):
-Change: "sliced from 16 to 25 into 5 cohorts"
-To: "sliced into fine-grained 2-year age intervals across 25 distinct cohorts spanning ages 16 to 65 (16–17, 18–19, ..., 64–65)."
-•  Section 6.3 (Evaluation Metrics):
-Change: N=5 age classes
-To: N=25 age classes
 - Create a virtual environment for your project and activate
     python -m venv .venv
     .\.venv\Scripts\Activate
