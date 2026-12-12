@@ -39,7 +39,7 @@ Important Files for the implementation
 ----------------------------------------
 Prerequisite
 -------------------------------------------
-- A billed Google Cloud account
+- A billed Google Cloud account with VPC, subnets, firewalls etc
 - A Hugging Face Account
 - Dataset
 - Required packages
@@ -324,4 +324,41 @@ Training Script for QloRA (Map the parameters to your working directory setup)
   --lora-alpha 32 \
   --resume-from-checkpoint auto \
   2>&1 | tee -a /content/bnc_profiling/outputs/gemma-3-4b-pt-lora/train.log
+
+---------------------------------------------------------------------------
+Lessons Learnt
+--------------------
+
+--------------------
+Compute Acquisition:
+--------------------
+- No compute in a billing account out of the gate
+- Requires a quota increase that may not be approved swiftly
+- Short Term Resolution: Utilize a consumer colab pro+ ( almost $50/monthly) or use Runpod AI or Lightning AI
+- Long Term Resolution: Plan ahead and get approval from Google Cloud with required documentations for compute use (Takes couple of days to weeks)
+
+----------------------
+External IP Bottleneck
+----------------------
+- By Default, external IP use is restricted in a google cloud organization. However, you require it to pull models from Hugging Face
+- Resolution: Take the path of the error produced from your workbench creation and add it as the rule in your Organization Policy with
+parental override
+
+----------------------
+Hugging Face Access
+----------------------
+- If you don't have an hugging face account
+- Resolution: You need to create one and create a token/API (read only). Add the token to your workbench/colab to communicate with it
+
+-------------------------
+Training Duration
+------------------------
+- If your training requires excessive time to complete e.g 8 hours and more
+- Resolution: Need the combinations of increase of both batch_size and qradient_accummulation to reduce runtime. Needs a higher compute from NVIDIA A100 80GB and above. Avoid using L4 or T4
+
+------------------------------
+Out of Memory Bottleneck (OOM)
+------------------------------
+- Had an OOM on full finetuning training- it is expected
+- Resolution: Use a larger disk size e.g 200GB or clean up some redundant files
 
