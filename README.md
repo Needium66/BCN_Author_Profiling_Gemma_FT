@@ -19,6 +19,9 @@ Same goes for gender prediction as well.
 However, it cemented the fact that all the utilized components can be used to carry out this kind of experimental research, potentially, a fully automated pipeline can be built to implement this. It also shows that the best combinations of components to consider with a QLoRA or LoRA, with Gemma 2 9B model on a Vertex AI workbench, with batch size at 4, grad_accum at 8 and epoch at 1 will be the best configurations and at least a compute of NVIDIA A100 80GB with 200 disk size or higher compute-blackwell.
 
 Business Value for this implementation includes use in law enforcement and health sector, others will be financial institution
+
+P.S: You can either use Vertex AI Workbench or Colab. The trade off is Vertex AI Workbench ensures you are using dedicated compute and
+not sharing with anybody. Colab is cheaper and perhaps a backup, but you are assigned compute only when available from a pool
 ==================================================================================================================================
 Important Files for the implementation
 ---------------------------------------
@@ -277,4 +280,42 @@ Run: /opt/micromamba/bin/python -m pip install \
     | awk -F, '$2+0 > 0 {printf "%-40s LIMIT=%-10s USAGE=%s\n", $1, $2, $3}'
 
 free -h”
+-------------------------------------------------------------------------------
+Colab Implementation
+-------------------------------------------------------------------------------
+Install Required Packages
+------------------------------------------------------------------------------
+%%bash
+pip install -q -U trl peft bitsandbytes accelerate datasets
+python -c "import trl, peft, bitsandbytes, accelerate; print('Imports OK:', trl.__version__, peft.__version__)"
+---------------------------------------------------------------------------------------------------------------
+Mount the drive and Pass the Token in Colab
+--------------------------------------------
+import os
+from google.colab import drive, userdata
 
+drive.mount("/content/drive")
+os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
+print("Drive mounted and HF_TOKEN loaded.")
+
+Result for qlora Gemma 4”
+--------------------------------------------------
+Training Script for QloRA (Map the parameters to your working directory setup)
+-------------------------------------------------
+!mkdir -p /content/$root_working_directory/outputs/gemma-3-4b-pt-lora
+!python3 -u /content/root_working_directory/scripts/train_peft_profiling.py \
+  --mode lora \
+  --model-id google/gemma-3-4b-pt \
+  --data-file /content/root_working_directory/data/train_split.jsonl \
+  --output-dir /content/root_working_directory/outputs/gemma-3-4b-pt-lora \
+  --epochs 1 \
+  --batch-size 32 \
+  --grad-accum 1 \
+  --warmup-steps 2 \
+  --max-seq-len 256 \
+  --lr 2e-4 \
+  --lora-r 16 \
+  --lora-alpha 32 \
+  --resume-from-checkpoint auto \
+  2>&1 | tee -a /content/bnc_profiling/outputs/gemma-3-4b-pt-lora/train.log
+------------------------------------------------------------------------------------
