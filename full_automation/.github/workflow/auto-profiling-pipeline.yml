@@ -1,0 +1,202 @@
+name: Auto BNC2014 Profiling Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "configs/experiments.yaml"
+      - "scripts/**"
+      - "infra/terraform/**"
+      - ".github/workflows/auto-profiling-pipeline.yml"
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Override run id (leave empty to auto-detect from diff/champion)"
+        type: string
+        default: ""
+      stop_workbench_after:
+        description: "Stop Workbench VM after eval completes to save GPU cost"
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: bnc-profiling-pipeline
+  cancel-in-progress: false # Never kill an active A100 training run mid-epoch
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      infra_changed: ${{ steps.filter.outputs.infra }}
+      ml_changed: ${{ steps.filter.outputs.ml }}
+      target_run_id: ${{ steps.resolve.outputs.run_id }}
+      run_spec_json: ${{ steps.resolve.outputs.run_spec_json }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            infra:
+              - "infra/terraform/**"
+            ml:
+              - "configs/experiments.yaml"
+              - "scripts/**"
+
+      - id: resolve
+        env:
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+          ML_CHANGED: ${{ steps.filter.outputs.ml }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, yaml
+
+          with open("configs/experiments.yaml", encoding="utf-8") as f:
+              curr = yaml.safe_load(f)
+
+          runs_by_id = {r["id"]: r for r in curr["runs"]}
+          run_id = os.environ["INPUT_RUN_ID"].strip()
+
+          if not run_id:
+              # Detect which run entry changed in HEAD~1..HEAD; fallback to champion_run_id
+              try:
+                  prev_raw = subprocess.check_output(
+                      ["git", "show", "HEAD~1:configs/experiments.yaml"], text=True
+                  )
+                  prev = yaml.safe_load(prev_raw)
+                  prev_by_id = {r["id"]: r for r in prev.get("runs", [])}
+                  changed_ids = [
+                      rid for rid, spec in runs_by_id.items()
+                      if prev_by_id.get(rid) != spec
+                  ]
+                  if len(changed_ids) == 1:
+                      run_id = changed_ids[0]
+                  elif curr.get("champion_run_id") in runs_by_id:
+                      run_id = curr["champion_run_id"]
+                  elif changed_ids:
+                      run_id = changed_ids[0]
+              except Exception:
+                  run_id = curr["champion_run_id"]
+
+          spec = dict(runs_by_id[run_id])
+          spec["data"] = curr["defaults"]["data"]
+          spec["training"] = curr["defaults"]["training"]
+          spec["gcp"] = curr["defaults"]["gcp"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"run_id={run_id}\n")
+              out.write(f"run_spec_json={json.dumps(spec)}\n")
+          PY
+
+  infra:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.infra_changed == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    environment: ${{ vars.GCP_ENV_NAME }}
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_TF_SERVICE_ACCOUNT }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ vars.TERRAFORM_VERSION }}
+      - run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="prefix=${{ vars.TF_STATE_PREFIX }}"
+          terraform apply -auto-approve -input=false \
+            -var-file="${{ vars.TF_VARS_FILE }}" \
+            -var="workbench_desired_state=ACTIVE"
+
+  train-and-evaluate:
+    needs: [detect-changes, infra]
+    if: |
+      always() &&
+      (needs.infra.result == 'success' || needs.infra.result == 'skipped') &&
+      (needs.detect-changes.outputs.ml_changed == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: ${{ vars.GCP_ENV_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_RUNNER_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Stage dynamic run spec and scripts to GCS
+        env:
+          RUN_ID: ${{ needs.detect-changes.outputs.target_run_id }}
+          RUN_SPEC_JSON: ${{ needs.detect-changes.outputs.run_spec_json }}
+          BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+        run: |
+          echo "$RUN_SPEC_JSON" > /tmp/run.json
+          gcloud storage cp /tmp/run.json "gs://${BUCKET}/configs/${RUN_ID}.json"
+          gcloud storage cp scripts/*.py scripts/workbench_runner.sh "gs://${BUCKET}/scripts/"
+
+      - name: Ensure Workbench VM is ACTIVE
+        env:
+          INSTANCE: ${{ vars.WORKBENCH_INSTANCE_NAME }}
+          ZONE: ${{ vars.GCP_ZONE }}
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          STATE=$(gcloud workbench instances describe "$INSTANCE" \
+            --location="$ZONE" --project="$PROJECT" --format="value(state)")
+          if [ "$STATE" != "ACTIVE" ]; then
+            gcloud workbench instances start "$INSTANCE" --location="$ZONE" --project="$PROJECT"
+            for i in $(seq 1 30); do
+              STATE=$(gcloud workbench instances describe "$INSTANCE" \
+                --location="$ZONE" --project="$PROJECT" --format="value(state)")
+              [ "$STATE" = "ACTIVE" ] && break
+              sleep 15
+            done
+          fi
+
+      - name: Run Training then Evaluation on Workbench
+        env:
+          INSTANCE: ${{ vars.WORKBENCH_INSTANCE_NAME }}
+          ZONE: ${{ vars.GCP_ZONE }}
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          RUN_ID: ${{ needs.detect-changes.outputs.target_run_id }}
+          BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+        run: |
+          gcloud compute ssh "$INSTANCE" \
+            --project="$PROJECT" \
+            --zone="$ZONE" \
+            --tunnel-through-iap \
+            --command="set -euo pipefail && RUN_ID='${RUN_ID}' BUCKET='${BUCKET}' bash -lc 'gcloud storage cp gs://${BUCKET}/scripts/workbench_runner.sh /tmp/workbench_runner.sh && bash /tmp/workbench_runner.sh 2>&1 | tee /tmp/pipeline_${RUN_ID}.log'"
+
+      - name: Fetch and summarize evaluation results
+        env:
+          RUN_ID: ${{ needs.detect-changes.outputs.target_run_id }}
+          BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+        run: |
+          mkdir -p /tmp/results
+          gcloud storage cp -r "gs://${BUCKET}/results/${RUN_ID}/*" /tmp/results/
+          cat /tmp/results/eval_metrics.json
+          echo "## Pipeline Results: ${RUN_ID}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/results/eval_metrics.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Optional cost guardrail - stop Workbench VM
+        if: ${{ always() && inputs.stop_workbench_after }}
+        env:
+          INSTANCE: ${{ vars.WORKBENCH_INSTANCE_NAME }}
+          ZONE: ${{ vars.GCP_ZONE }}
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          gcloud workbench instances stop "$INSTANCE" \
+            --location="$ZONE" --project="$PROJECT" || true
