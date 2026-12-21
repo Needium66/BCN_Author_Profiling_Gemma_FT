@@ -1,0 +1,54 @@
+experiment_set: bnc2014-profiling-v2
+champion_run_id: gemma-2-9b-qlora
+
+defaults:
+  gcp:
+    project_env_var: GCP_PROJECT_ID
+    region: us-central1
+    zone: us-central1-a
+    enable_workbench: true
+    workbench_desired_state: STOPPED # ACTIVE | STOPPED
+    network_self_link: ""
+    subnetwork_self_link: ""
+    vm_image_project: deeplearning-platform-release
+    vm_image_family: common-cu124-ubuntu-2204-nvidia-550
+  data:
+    split_seed: 42
+    train_ratio: 0.9
+    target_attributes: ["age", "gender"]
+    age_cohort_step_years: 2
+    age_min: 16
+    age_max: 65
+  training:
+    num_train_epochs: 1
+    per_device_train_batch_size: 4
+    gradient_accumulation_steps: 8
+    max_seq_length: 512
+    gradient_checkpointing: true
+    precision: bfloat16
+
+runs:
+  - id: gemma-2-9b-qlora
+    model_id: google/gemma-2-9b
+    strategy: qlora
+    compute:
+      machine_type: a2-ultragpu-1g
+      accelerator_type: NVIDIA_A100_80GB
+      accelerator_core_count: 1
+      boot_disk_type: PD_BALANCED
+      boot_disk_size_gb: 200
+      data_disk_type: PD_BALANCED
+      data_disk_size_gb: 200
+    hyperparameters:
+      learning_rate: 0.0002
+      optimizer: paged_adamw_32bit
+      lora:
+        r: 16
+        alpha: 32
+        dropout: 0.05
+        target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+      quantization:
+        load_in_4bit: true
+        type: nf4
+        compute_dtype: bfloat16
+        double_quant: true
